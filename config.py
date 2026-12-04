@@ -3,17 +3,36 @@ import random
 import numpy as np
 import torch
 
-# Paths
-DATA_DIR = "data/raw/asl_alphabet_train"  # Path to the 29 class folders
-SPLITS_DIR = "data/splits"
-CHECKPOINT_DIR = "checkpoints"
+# Dataset paths by language
+DATA_DIRS = {
+    "en": "data/raw/en/asl_alphabet_train",
+    "ar": "data/raw/ar/ASLAD-3000",
+}
 
-# Dataset settings
-IMG_SIZE = 224
-NUM_CLASSES = 29
-SEED = 42
+SPLITS_DIRS = {
+    "en": "data/splits/en",
+    "ar": "data/splits/ar",
+}
+
+NUM_CLASSES = {
+    "en": 29,
+    "ar": 32,
+}
+
+# Model registry mapping model name -> language
+MODEL_LANG = {
+    "baseline_en": "en",
+    "baseline_ar": "ar",
+    "pretrained_en": "en",
+    "pretrained_ar": "ar",
+}
+
+CHECKPOINT_DIR = "checkpoints"
+RESULTS_DIR = "results"
 
 # Training defaults (Adam)
+IMG_SIZE = 224
+SEED = 42
 BATCH_SIZE = 64
 EPOCHS = 12
 LR_BASELINE = 1e-3
@@ -34,9 +53,3 @@ def seed_everything(seed: int = SEED):
     torch.cuda.manual_seed_all(seed)
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
-
-   
-
-print("CUDA available:", torch.cuda.is_available())
-if torch.cuda.is_available():
-    print("GPU:", torch.cuda.get_device_name(0))

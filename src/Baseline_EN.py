@@ -9,7 +9,7 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from config import NUM_CLASSES, IMG_SIZE, DEVICE
 
 class Baseline_CNN(nn.Module):
-    def __init__ (self, classes : int = NUM_CLASSES, size : int  = IMG_SIZE, dropout_p : int = 0.0):
+    def __init__(self, classes: int = NUM_CLASSES["en"], dropout_p: float = 0.0):
         super().__init__()
         self.block1 = nn.Sequential(
             nn.Conv2d(3, 32, 3, 1, 1, bias = False, ), # input channels, output channels, filter, stride, padding
@@ -67,7 +67,7 @@ def parameter_count(model : nn.Module) -> int:
  
 
 if __name__ == "__main__": # dummy data
-    model = Baseline_CNN(classes=NUM_CLASSES, dropout_p=0.4).to(DEVICE)
+    model = Baseline_CNN(classes=NUM_CLASSES["en"], dropout_p=0.4).to(DEVICE)
     dummy_input = torch.randn(4, 3, IMG_SIZE, IMG_SIZE).to(DEVICE)
     output = model(dummy_input)
 
