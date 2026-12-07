@@ -5,7 +5,7 @@ import pandas as pd
 from sklearn.model_selection import train_test_split
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from config import DATA_DIRS, SPLITS_DIRS, SEED, seed_everything
+from utils.config import DATA_DIRS, SPLITS_DIRS, NUM_CLASSES, IMG_SIZE, SEED, DEVICE, seed_everything
 
 
 def create_splits(lang: str):

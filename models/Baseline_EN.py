@@ -6,7 +6,7 @@ import torch.nn as nn
 from torch.nn.modules import Linear, MaxPool2d
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from config import NUM_CLASSES, IMG_SIZE, DEVICE
+from utils.config import DATA_DIRS, SPLITS_DIRS, NUM_CLASSES, IMG_SIZE, SEED, DEVICE, seed_everything
 
 class Baseline_CNN(nn.Module):
     def __init__(self, classes: int = NUM_CLASSES["en"], dropout_p: float = 0.0):
@@ -14,28 +14,28 @@ class Baseline_CNN(nn.Module):
         self.block1 = nn.Sequential(
             nn.Conv2d(3, 32, 3, 1, 1, bias = False, ), # input channels, output channels, filter, stride, padding
             nn.BatchNorm2d(32),
-            nn.ReLU(True),
+            nn.ReLU(),
             nn.MaxPool2d(2, 2) # size, stride
         )
 
         self.block2 = nn.Sequential(
             nn.Conv2d(32, 64, 3, 1, 1, bias = False),
             nn.BatchNorm2d(64),
-            nn.ReLU(True),
+            nn.ReLU(),
             nn.MaxPool2d(2,2)
         )
 
         self.block3 = nn.Sequential(
             nn.Conv2d(64, 128, 3, 1, 1, bias = False),
             nn.BatchNorm2d(128),
-            nn.ReLU(True),
+            nn.ReLU(),
             nn.MaxPool2d(2,2)
         )
 
         self.block4 = nn.Sequential(
             nn.Conv2d(128, 256, 3, 1, 1, bias = False),
             nn.BatchNorm2d(256),
-            nn.ReLU(True),
+            nn.ReLU(),
             nn.MaxPool2d(2,2)
         )
 
@@ -68,12 +68,4 @@ def parameter_count(model : nn.Module) -> int:
 
 if __name__ == "__main__": # dummy data
     model = Baseline_CNN(classes=NUM_CLASSES["en"], dropout_p=0.4).to(DEVICE)
-    dummy_input = torch.randn(4, 3, IMG_SIZE, IMG_SIZE).to(DEVICE)
-    output = model(dummy_input)
-
-    print(f"Device:           {DEVICE}")
-    print(f"Output shape:     {tuple(output.shape)}")
-    print(f"Trainable params: {parameter_count(model):,}")
-
-
-        
+    print(model)

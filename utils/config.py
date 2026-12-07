@@ -3,16 +3,19 @@ import random
 import numpy as np
 import torch
 
-# Dataset paths by language
 DATA_DIRS = {
-    "en": "data/raw/en/asl_alphabet_train",
-    "ar": "data/raw/ar/ASLAD-3000",
+    "en": "raw_data/en",   # Keep your exact inner ASL path if nested
+    "ar": "raw_data/ar",   # Keep your exact inner ArSL path if nested
 }
 
 SPLITS_DIRS = {
     "en": "data/splits/en",
     "ar": "data/splits/ar",
 }
+
+CHECKPOINT_DIR = "weights"
+RESULTS_DIR = "results"
+EXPORTS_DIR = "exports"
 
 NUM_CLASSES = {
     "en": 29,
