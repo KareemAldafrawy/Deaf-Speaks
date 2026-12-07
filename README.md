@@ -1,6 +1,6 @@
 # Deaf-Speaks: Bilingual Real-Time Sign Language Classification (ASL & ArSL)
 
-**Deaf-Speaks** is a PyTorch deep learning project for bilingual fingerspelling recognition across **American Sign Language (ASL — 29 classes)** and **Arabic Sign Language (ArSL — 32 classes)**. It benchmarks **four models**—two custom 4-block 2D CNNs trained from scratch (`baseline_en`, `baseline_ar`) against two two-stage fine-tuned pretrained `EfficientNet-B0` models (`pretrained_en`, `pretrained_ar`)—evaluated with leak-free stratified 3-fold cross-validation, controlled ablations, Grad-CAM error analysis, and real-time OpenCV webcam inference.
+**Deaf-Speaks** is a PyTorch deep learning project for bilingual fingerspelling recognition across **American Sign Language (ASL — 29 classes)** and **Arabic Sign Language (ArSL — 32 classes)**. It benchmarks **four models**—two custom 4-block 2D CNNs trained from scratch (`baseline_en`, `baseline_ar`) against two two-stage fine-tuned pretrained `EfficientNet-B0` models (`pretrained_en`, `pretrained_ar`)—evaluated with leak-free stratified splits, controlled ablations, Grad-CAM error analysis, ONNX export, and real-time OpenCV webcam inference.
 
 ---
 
@@ -8,39 +8,44 @@
 
 ```text
 Deaf-Speaks/
-├── checkpoints/                  # Saved model weights (.pth) — ignored by Git
-│   ├── baseline_en/
-│   ├── baseline_ar/
-│   ├── pretrained_en/
-│   └── pretrained_ar/
 ├── data/
-│   ├── raw/                      # Unzipped datasets — ignored by Git
-│   │   ├── en/                   # Kaggle ASL Alphabet (29 classes, 87k images)
-│   │   └── ar/                   # Kaggle ASLAD-190K ArSL (32 classes, 190k images)
-│   └── splits/                   # Leak-free 3-fold CV & 15% holdout CSVs
-│       ├── en/                   # train_folds.csv & test.csv (ASL)
-│       └── ar/                   # train_folds.csv & test.csv (ArSL)
-├── notebooks/                    # Colab / Kaggle GPU runner notebooks
+│   └── splits/                   # Leak-free stratified 70/15/15 CSVs (train, val, test)
+│       ├── en/                   # ASL splits (train.csv, val.csv, test.csv)
+│       └── ar/                   # ArSL splits (train.csv, val.csv, test.csv)
+├── exports/                      # Exported ONNX models (.onnx) — ignored by Git
+├── models/
+│   ├── __init__.py               # Model registry/factory for the 4 model names
+│   ├── baseline_en.py            # Custom 4-block 2D CNN (29 ASL classes)
+│   ├── baseline_ar.py            # Custom 4-block 2D CNN (32 ArSL classes)
+│   ├── pretrained_en.py          # Pretrained EfficientNet-B0 (29 ASL classes)
+│   └── pretrained_ar.py          # Pretrained EfficientNet-B0 (32 ArSL classes)
+├── raw_data/                     # Unzipped datasets — ignored by Git
+│   ├── en/                       # Kaggle ASL Alphabet (29 classes, 87k images)
+│   └── ar/                       # Kaggle ASLAD-190K ArSL (32 classes, 190k images)
 ├── results/                      # Confusion matrices, Grad-CAM overlays, and metric logs
 │   ├── baseline_en/
 │   ├── baseline_ar/
 │   ├── pretrained_en/
 │   └── pretrained_ar/
-├── src/
-│   ├── models/
-│   │   ├── __init__.py           # Model registry/factory for the 4 model names
-│   │   ├── baseline_en.py        # 4-block 2D CNN (29 ASL classes)
-│   │   ├── baseline_ar.py        # 4-block 2D CNN (32 ArSL classes)
-│   │   ├── pretrained_en.py      # Pretrained EfficientNet-B0 (29 ASL classes)
-│   │   └── pretrained_ar.py      # Pretrained EfficientNet-B0 (32 ArSL classes)
-│   ├── split_data.py             # Generates stratified 3-fold + 15% test splits (--lang en/ar)
-│   ├── dataset.py                # PyTorch Dataset, DataLoader, and transforms
-│   ├── train.py                  # Shared Adam training & validation loop (--model <name>)
-│   ├── evaluate.py               # Macro-F1, Precision/Recall, confusion matrix, & Grad-CAM
-│   └── inference.py              # Real-time OpenCV webcam inference with language/model toggle
-├── config.py                     # Central paths, class counts (EN: 29, AR: 32), & seed_everything()
+├── utils/
+│   ├── __init__.py
+│   ├── config.py                 # Central paths, class counts (EN: 29, AR: 32), & seed_everything()
+│   └── dataset.py                # PyTorch Dataset, DataLoader, and transforms
+├── weights/                      # Saved model weights (.pth) — ignored by Git
+│   ├── baseline_en/
+│   ├── baseline_ar/
+│   ├── pretrained_en/
+│   └── pretrained_ar/
+├── .gitignore
+├── compare_models.py             # Side-by-side benchmarking across all 4 models
+├── evaluate.py                   # Macro-F1, Precision/Recall, confusion matrix, & Grad-CAM
+├── export_onnx.py                # Exports trained .pth checkpoints to ONNX for fast inference
+├── inspect_dataset.py            # Dataset inspection & EDA (class counts, image stats)
+├── prepare_data.py               # Stratified 70/15/15 train/val/test split generator (--lang en/ar)
+├── README.md
 ├── requirements.txt              # Python dependencies
-└── README.md
+├── test_webcam.py                # Real-time OpenCV webcam inference with prediction smoothing
+└── train.py                      # Shared Adam training & validation loop (--model <name>)
 ```
 
 ---
@@ -53,8 +58,16 @@ git clone [https://github.com/YOUR_USERNAME/Deaf-Speaks.git](https://github.com/
 cd Deaf-Speaks
 ```
 
-### 2. Install Requirements
+### 2. Create a Virtual Environment & Install Dependencies
 ```bash
+python -m venv .venv
+
+# Windows (PowerShell):
+.venv\Scripts\Activate.ps1
+
+# macOS / Linux:
+source .venv/bin/activate
+
 pip install -r requirements.txt
 ```
 
@@ -65,30 +78,42 @@ pip install torch torchvision --index-url [https://download.pytorch.org/whl/cu12
 
 ---
 
-## Datasets & Leak-Free Splits
+## Datasets & Data Preparation
 
 We train and evaluate independently on two sign language alphabet datasets:
 
-1. **English (ASL Alphabet):** 87,000 RGB images (200×200) across **29 classes** (`A–Z`, `space`, `del`, `nothing`). Because the original Kaggle test folder contains only 29 images, we build our own stratified holdout test set and supplement it with real-world webcam captures to measure domain shift.
-   * Download from [Kaggle: ASL Alphabet](https://www.kaggle.com/datasets/grassknoted/asl-alphabet) and extract the 29 class folders into `data/raw/en/`.
-2. **Arabic (ASLAD-190K):** 190,000 RGB images across **32 Arabic Sign Language (ArSL) classes**, captured with varied lighting, zoom, rotations, and backgrounds.
-   * Download from [Kaggle: ASLAD-190K](https://www.kaggle.com/datasets/boulesnane/aslad-190k-arabic-sign-language-alphabet-dataset) and extract the 32 class folders into `data/raw/ar/`.
+1. **English (ASL Alphabet):** 87,000 RGB images (200×200) across **29 classes** (`A–Z`, `space`, `del`, `nothing`). Because the original Kaggle test folder contains only 29 images, we construct our own stratified holdout test set and supplement it with real-world webcam captures to measure domain shift.
+   * Download from [Kaggle: ASL Alphabet](https://www.kaggle.com/datasets/grassknoted/asl-alphabet) and extract the 29 class folders into `raw_data/en/`.
+2. **Arabic (ASLAD-190K):** 190,000 RGB images across **32 Arabic Sign Language (ArSL) classes**, captured under varied lighting, zoom, rotations, and backgrounds.
+   * Download from [Kaggle: ASLAD-190K](https://www.kaggle.com/datasets/boulesnane/aslad-190k-arabic-sign-language-alphabet-dataset) and extract the 32 class folders into `raw_data/ar/`.
 
-### Generate Reproducible Splits (`SEED = 42`)
+*(Check `DATA_DIRS` in `utils/config.py` if your unzipped dataset has nested wrapper folders.)*
+
+### 1. Inspect the Datasets (EDA)
 ```bash
-python src/split_data.py --lang en
-python src/split_data.py --lang ar
+python inspect_dataset.py
 ```
 
-For each language (`en` and `ar`), this outputs:
-* `data/splits/<lang>/test.csv` — **15% untouched holdout test set** (stratified across all classes).
-* `data/splits/<lang>/train_folds.csv` — Remaining **85% split into 3 stratified folds** (`fold` 0, 1, 2) for 3-fold cross-validation.
+### 2. Generate Reproducible Stratified Splits (`SEED = 42`)
+```bash
+# Split both languages at once
+python prepare_data.py
+
+# Or split individually
+python prepare_data.py --lang en
+python prepare_data.py --lang ar
+```
+
+For each language (`en` and `ar`), this outputs leak-free stratified splits into `data/splits/<lang>/`:
+* `train.csv` — **70%** training set
+* `val.csv` — **15%** validation set
+* `test.csv` — **15%** untouched holdout test set
 
 ---
 
 ## Models & Training
 
-All experiments lock random seeds via `seed_everything(42)` in `config.py` and use the **Adam** optimizer.
+All experiments lock random seeds via `seed_everything(42)` in `utils/config.py` and use the **Adam** optimizer.
 
 | Model Name | Language | Classes | Architecture | Trainable Params |
 | :--- | :---: | :---: | :--- | :---: |
@@ -102,34 +127,46 @@ All experiments lock random seeds via `seed_everything(42)` in `config.py` and u
 * **Pretrained Models (`pretrained_en`, `pretrained_ar`):** Two-stage transfer learning on `EfficientNet-B0` — **Stage 1** freezes the backbone and trains the classifier head (`lr = 1e-3`); **Stage 2** unfreezes the backbone and fine-tunes end-to-end (`lr = 1e-4`).
 
 ### Training Commands
-Train any of the four models on a specific fold (weights are saved to `checkpoints/<model>/`):
+Train any of the four models (checkpoints are saved to `weights/<model>/`):
 ```bash
 # English (ASL)
-python src/train.py --model baseline_en --fold 0
-python src/train.py --model pretrained_en --fold 0
+python train.py --model baseline_en
+python train.py --model pretrained_en
 
 # Arabic (ArSL)
-python src/train.py --model baseline_ar --fold 0
-python src/train.py --model pretrained_ar --fold 0
+python train.py --model baseline_ar
+python train.py --model pretrained_ar
 ```
 
 ---
 
-## Evaluation, Grad-CAM & Real-Time Inference
+## Evaluation, Comparison, ONNX Export & Webcam Inference
 
-### Evaluate Checkpoints & Generate Grad-CAM
-Computes **Macro-F1**, **Precision/Recall**, **Confusion Matrix**, misclassified image grids, and **Grad-CAM** heatmaps, saving outputs to `results/<model>/`:
+### 1. Evaluate a Model & Generate Grad-CAM
+Computes **Macro-F1**, **Precision/Recall**, **Confusion Matrix**, misclassified image grids, and **Grad-CAM** overlays, saving outputs to `results/<model>/`:
 ```bash
-python src/evaluate.py --model baseline_en --checkpoint checkpoints/baseline_en/best_fold0.pth
-python src/evaluate.py --model pretrained_en --checkpoint checkpoints/pretrained_en/best_fold0.pth
-python src/evaluate.py --model baseline_ar --checkpoint checkpoints/baseline_ar/best_fold0.pth
-python src/evaluate.py --model pretrained_ar --checkpoint checkpoints/pretrained_ar/best_fold0.pth
+python evaluate.py --model baseline_en --checkpoint weights/baseline_en/best.pth
+python evaluate.py --model pretrained_en --checkpoint weights/pretrained_en/best.pth
+python evaluate.py --model baseline_ar --checkpoint weights/baseline_ar/best.pth
+python evaluate.py --model pretrained_ar --checkpoint weights/pretrained_ar/best.pth
 ```
 
-### Run Real-Time Webcam Inference
-Runs live OpenCV webcam capture with `collections.deque` prediction smoothing and model/language selection:
+### 2. Compare All Models
+Generates side-by-side accuracy, Macro-F1, parameter count, and latency comparisons across your trained models:
 ```bash
-python src/inference.py --model pretrained_en --checkpoint checkpoints/pretrained_en/best_fold0.pth
+python compare_models.py
+```
+
+### 3. Export to ONNX (Fast Inference)
+Converts trained PyTorch `.pth` checkpoints into `.onnx` files saved in `exports/`:
+```bash
+python export_onnx.py --model pretrained_en --checkpoint weights/pretrained_en/best.pth
+```
+
+### 4. Run Real-Time Webcam Inference
+Runs live OpenCV webcam capture with hand ROI cropping and `collections.deque` prediction smoothing:
+```bash
+python test_webcam.py --model pretrained_en --checkpoint weights/pretrained_en/best.pth
 ```
 
 ---
@@ -137,7 +174,7 @@ python src/inference.py --model pretrained_en --checkpoint checkpoints/pretraine
 ## Experiment Results *(Update after final runs)*
 
 ### Model Comparison (Holdout Test Set & Real-World Webcam Set)
-| Model | Language | Val Macro-F1 (3-Fold Mean ± Std) | Holdout Test Macro-F1 | Real-World Webcam Macro-F1 |
+| Model | Language | Val Macro-F1 | Holdout Test Macro-F1 | Real-World Webcam Macro-F1 |
 | :--- | :---: | :---: | :---: | :---: |
 | `baseline_en` | ASL (29) | TBD | TBD | TBD |
 | `pretrained_en` | ASL (29) | TBD | TBD | TBD |
