@@ -1,7 +1,9 @@
-data/raw/
-checkpoints/
+raw_data/
+weights/
+exports/
+.vscode/
+.vs/
 __pycache__/
 *.pyc
 .venv/
 env/
-.vs/
