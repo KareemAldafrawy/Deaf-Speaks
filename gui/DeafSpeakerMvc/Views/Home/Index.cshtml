@@ -1,0 +1,204 @@
+@model DeafSpeakerMvc.Models.WorkspaceViewModel
+@using System.Text.Json
+@{
+    Layout = null;
+    string modelsJson = JsonSerializer.Serialize(Model.AvailableModels);
+    string[] modelOrder = { "ar_scratch", "ar_finetuned", "en_scratch", "en_finetuned" };
+}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Deaf Speaker - Real-Time Bilingual Sign Language Recognition</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="@Url.Content("~/css/site.css")" rel="stylesheet" />
+</head>
+<body>
+    <div class="app-shell">
+        <header class="app-header">
+            <div class="container-xxl d-flex flex-wrap align-items-center justify-content-between gap-3 py-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="brand-mark">DS</div>
+                    <div>
+                        <h1 class="brand-title mb-0">Deaf Speaker</h1>
+                        <p class="brand-subtitle mb-0">Real-Time Bilingual Sign Language Recognition &middot; Native ONNX Runtime</p>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span id="hubStatusBadge" class="status-pill status-pill-warn">SignalR: Connecting</span>
+                    <div class="model-strip">
+                        @for (int i = 0; i < modelOrder.Length; i++)
+                        {
+                            string key = modelOrder[i];
+                            bool loaded = Model.IsModelAvailable(key);
+                            string badgeClass = loaded ? "status-pill-ok" : "status-pill-muted";
+                            string statusText = loaded ? "Loaded" : "Missing";
+                            <span class="status-pill @badgeClass" data-model-pill="@key">@key: @statusText</span>
+                        }
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="container-xxl py-4">
+            <div class="row g-4 align-items-start">
+                <section class="col-lg-7">
+                    <div class="surface-card">
+                        <div class="surface-card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="live-dot" id="cameraLiveDot"></span>
+                                <h2 class="panel-title mb-0">Live Camera Feed</h2>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <span id="handStatusBadge" class="status-pill status-pill-muted">Camera Off</span>
+                                <button id="cameraToggleBtn" type="button" class="btn btn-primary btn-sm px-3 fw-semibold">
+                                    Start Camera
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="camera-stage">
+                            <video id="webcamVideo" autoplay playsinline muted></video>
+                            <canvas id="overlayCanvas"></canvas>
+                            <div id="cameraPlaceholder" class="camera-placeholder">
+                                <div class="placeholder-icon">CAM</div>
+                                <div class="placeholder-title">Camera Inactive</div>
+                                <div class="placeholder-subtitle">Click Start Camera to enable MediaPipe hand tracking and live ONNX inference.</div>
+                            </div>
+                        </div>
+
+                        <canvas id="cropCanvas" width="224" height="224" class="d-none"></canvas>
+
+                        <div class="telemetry-bar">
+                            <div class="telemetry-letter-box">
+                                <div class="telemetry-label">Detected</div>
+                                <div id="detectedLetter" class="telemetry-letter">-</div>
+                            </div>
+
+                            <div class="telemetry-confidence-box">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="telemetry-label">Confidence</span>
+                                    <span id="confidencePercent" class="telemetry-value">0%</span>
+                                </div>
+                                <div class="progress telemetry-progress" role="progressbar" aria-label="Confidence">
+                                    <div id="confidenceBar" class="progress-bar" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <div class="telemetry-metric">
+                                <div class="telemetry-label">Latency</div>
+                                <div id="inferenceMs" class="telemetry-value">0.0 ms</div>
+                            </div>
+
+                            <div class="telemetry-metric">
+                                <div class="telemetry-label">FPS</div>
+                                <div id="fpsValue" class="telemetry-value">0</div>
+                            </div>
+                        </div>
+
+                        <div id="statusMessage" class="status-banner d-none"></div>
+                    </div>
+                </section>
+
+                <section class="col-lg-5 d-flex flex-column gap-4">
+                    <div class="surface-card">
+                        <div class="surface-card-header d-flex align-items-center justify-content-between gap-2">
+                            <h2 class="panel-title mb-0">Model &amp; Recognition</h2>
+                            <span id="activeModelBadge" class="status-pill status-pill-muted">Checking...</span>
+                        </div>
+
+                        <div class="p-3 d-flex flex-column gap-3">
+                            <div class="row g-3">
+                                <div class="col-sm-6">
+                                    <label for="languageSelect" class="form-label control-label">Language</label>
+                                    <select id="languageSelect" class="form-select control-input">
+                                        <option value="ar">Arabic (ArSL)</option>
+                                        <option value="en">English (ASL)</option>
+                                    </select>
+                                </div>
+                                <div class="col-sm-6">
+                                    <label for="modelSelect" class="form-label control-label">Model</label>
+                                    <select id="modelSelect" class="form-select control-input">
+                                        <option value="scratch">From Scratch</option>
+                                        <option value="finetuned">Fine-Tuned</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="availability-grid">
+                                @for (int i = 0; i < modelOrder.Length; i++)
+                                {
+                                    string key = modelOrder[i];
+                                    bool loaded = Model.IsModelAvailable(key);
+                                    string badgeClass = loaded ? "bg-success-subtle text-success-emphasis border-success-subtle" : "bg-danger-subtle text-danger-emphasis border-danger-subtle";
+                                    string text = loaded ? "Ready" : "Not Found";
+                                    <div class="availability-item">
+                                        <span class="availability-key">@key</span>
+                                        <span class="badge border @badgeClass">@text</span>
+                                    </div>
+                                }
+                            </div>
+
+                            <div class="slider-group">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label for="confidenceSlider" class="form-label control-label mb-0">Confidence Threshold</label>
+                                    <span id="confidenceThresholdValue" class="slider-readout">0.85</span>
+                                </div>
+                                <input id="confidenceSlider" type="range" class="form-range" min="0.50" max="0.99" step="0.01" value="0.85" />
+                            </div>
+
+                            <div class="slider-group">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label for="stabilitySlider" class="form-label control-label mb-0">Stability Frames</label>
+                                    <span id="stabilityFramesValue" class="slider-readout">10</span>
+                                </div>
+                                <input id="stabilitySlider" type="range" class="form-range" min="3" max="25" step="1" value="10" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="surface-card">
+                        <div class="surface-card-header d-flex align-items-center justify-content-between gap-2">
+                            <h2 class="panel-title mb-0">Translated Output</h2>
+                            <div class="form-check form-switch mb-0">
+                                <input id="autoSpeakToggle" class="form-check-input" type="checkbox" role="switch" />
+                                <label class="form-check-label small text-secondary" for="autoSpeakToggle">Auto-Speak on Space</label>
+                            </div>
+                        </div>
+
+                        <div class="p-3 d-flex flex-column gap-3">
+                            <div class="current-word-strip">
+                                <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                                    <span class="telemetry-label">Current Word</span>
+                                    <span id="candidateLetterBadge" class="candidate-badge">Hold: -</span>
+                                </div>
+                                <div id="currentWordPreview" class="current-word-text" dir="rtl">-</div>
+                                <div class="progress stability-progress mt-2" role="progressbar" aria-label="Letter stability">
+                                    <div id="stabilityProgressBar" class="progress-bar" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="sentenceOutput" class="form-label control-label">Sentence</label>
+                                <textarea id="sentenceOutput" class="form-control sentence-box" rows="5" dir="rtl" placeholder="Recognized letters will appear here..."></textarea>
+                            </div>
+
+                            <div class="action-grid">
+                                <button id="speakBtn" type="button" class="btn btn-success fw-semibold">Speak</button>
+                                <button id="spaceBtn" type="button" class="btn btn-outline-light">Space</button>
+                                <button id="deleteBtn" type="button" class="btn btn-outline-warning">Delete</button>
+                                <button id="clearBtn" type="button" class="btn btn-outline-danger">Clear</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script id="modelAvailabilityData" type="application/json">@Html.Raw(modelsJson)</script>
+    <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@8.0.7/dist/browser/signalr.min.js"></script>
+    <script type="module" src="@Url.Content("~/js/sign-app.js")"></script>
+</body>
+</html>
