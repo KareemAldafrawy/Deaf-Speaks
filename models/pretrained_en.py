@@ -8,7 +8,7 @@ from torchvision.models.efficientnet import EfficientNet_B0_Weights
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from utils.config import DATA_DIRS, SPLITS_DIRS, NUM_CLASSES, IMG_SIZE, SEED, DEVICE, seed_everything
 
-class Pretrained_Efficientnet(nn.Module):
+class Pretrained_Efficientnet_EN(nn.Module):
 	def __init__(self, classes : int = NUM_CLASSES["en"], dropout_p : float = 0.2, freeze_backbone : bool = True):
 		super().__init__()
 
@@ -47,6 +47,5 @@ def parameter_count(model: nn.Module) -> int:
 	return total
 
 if __name__ == "__main__":
-	print(DEVICE)
-	model = Pretrained_Efficientnet(NUM_CLASSES["en"], dropout_p = 0.2, freeze_backbone = True)
+	model = Pretrained_Efficientnet_EN(NUM_CLASSES["en"], dropout_p = 0.2, freeze_backbone = True)
 	print(model)

@@ -8,7 +8,7 @@ from torch.nn.modules import Linear, MaxPool2d
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from utils.config import DATA_DIRS, SPLITS_DIRS, NUM_CLASSES, IMG_SIZE, SEED, DEVICE, seed_everything
 
-class Baseline_CNN(nn.Module):
+class Baseline_EN(nn.Module):
     def __init__(self, classes: int = NUM_CLASSES["en"], dropout_p: float = 0.0):
         super().__init__()
         self.block1 = nn.Sequential(
@@ -67,5 +67,5 @@ def parameter_count(model : nn.Module) -> int:
  
 
 if __name__ == "__main__": # dummy data
-    model = Baseline_CNN(classes=NUM_CLASSES["en"], dropout_p=0.4).to(DEVICE)
+    model = Baseline_EN(classes=NUM_CLASSES["en"], dropout_p=0.4).to(DEVICE)
     print(model)
