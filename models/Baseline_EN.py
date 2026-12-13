@@ -66,6 +66,6 @@ def parameter_count(model : nn.Module) -> int:
 
  
 
-if __name__ == "__main__": # dummy data
+if __name__ == "__main__":
     model = Baseline_EN(classes=NUM_CLASSES["en"], dropout_p=0.4).to(DEVICE)
     print(model)
