@@ -1,0 +1,14 @@
+true_class,predicted_class,count,pct_of_true_class
+khaa,haa,6,1.33
+jeem,haa,2,0.44
+aleff,ghain,1,0.22
+dhad,saad,1,0.22
+aleff,ya,1,0.22
+khaa,thal,1,0.22
+khaa,waw,1,0.22
+nun,bb,1,0.22
+ra,saad,1,0.22
+ra,waw,1,0.22
+thaa,taa,1,0.22
+thal,ra,1,0.22
+thal,waw,1,0.22

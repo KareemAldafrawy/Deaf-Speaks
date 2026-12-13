@@ -1,0 +1,368 @@
+{
+  "model": "pretrained_ar",
+  "language": "ar",
+  "mode": "finetuned",
+  "arch": "EfficientNet-B0",
+  "split": "test",
+  "checkpoint": "weights\\pretrained_ar\\best.pth",
+  "num_samples": 14400,
+  "num_classes": 32,
+  "total_params": 4048540,
+  "trainable_params": 4048540,
+  "model_size_mb": 46.7508,
+  "accuracy": 0.998681,
+  "test_accuracy": 99.8681,
+  "macro_f1": 0.998681,
+  "macro_f1_pct": 99.8681,
+  "weighted_f1": 0.998681,
+  "macro_precision": 0.998693,
+  "macro_recall": 0.998681,
+  "mean_confidence_correct": 99.9347,
+  "mean_confidence_wrong": 69.2993,
+  "avg_inference_ms": 14.1593,
+  "avg_inference_ms_per_image": 4.1686,
+  "checkpoint_metadata": {
+    "epoch": 11,
+    "val_loss": 0.0036583937621778913,
+    "val_acc": 99.91666666666667,
+    "best_val_acc": 99.91666666666667,
+    "best_val_loss": 0.0036583937621778913,
+    "best_epoch": 11,
+    "class_names": [
+      "ain",
+      "al",
+      "aleff",
+      "bb",
+      "dal",
+      "dha",
+      "dhad",
+      "fa",
+      "gaaf",
+      "ghain",
+      "ha",
+      "haa",
+      "jeem",
+      "kaaf",
+      "khaa",
+      "la",
+      "laam",
+      "meem",
+      "nun",
+      "ra",
+      "saad",
+      "seen",
+      "sheen",
+      "ta",
+      "taa",
+      "thaa",
+      "thal",
+      "toot",
+      "waw",
+      "ya",
+      "yaa",
+      "zay"
+    ],
+    "num_classes": 32,
+    "model_name": "pretrained_ar",
+    "lang": "ar",
+    "mode": "finetuned",
+    "arch": "EfficientNet-B0",
+    "img_size": 224,
+    "unfrozen": true,
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 0.812007,
+        "val_loss": 0.257368,
+        "train_acc": 83.3869,
+        "val_acc": 94.8056,
+        "lr": 0.001,
+        "epoch_time_sec": 244.753
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.334405,
+        "val_loss": 0.15047,
+        "train_acc": 91.814,
+        "val_acc": 96.625,
+        "lr": 0.001,
+        "epoch_time_sec": 94.248
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.270491,
+        "val_loss": 0.12207,
+        "train_acc": 92.6756,
+        "val_acc": 97.0903,
+        "lr": 0.001,
+        "epoch_time_sec": 99.315
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.240901,
+        "val_loss": 0.110306,
+        "train_acc": 93.247,
+        "val_acc": 97.2778,
+        "lr": 0.001,
+        "epoch_time_sec": 95.815
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.21986,
+        "val_loss": 0.104198,
+        "train_acc": 93.8259,
+        "val_acc": 97.2083,
+        "lr": 0.001,
+        "epoch_time_sec": 100.853
+      },
+      {
+        "epoch": 6,
+        "train_loss": 0.208666,
+        "val_loss": 0.092084,
+        "train_acc": 93.8333,
+        "val_acc": 97.5208,
+        "lr": 0.001,
+        "epoch_time_sec": 95.947
+      },
+      {
+        "epoch": 7,
+        "train_loss": 0.039397,
+        "val_loss": 0.00957,
+        "train_acc": 98.8661,
+        "val_acc": 99.75,
+        "lr": 0.0001,
+        "epoch_time_sec": 113.283
+      },
+      {
+        "epoch": 8,
+        "train_loss": 0.010973,
+        "val_loss": 0.006498,
+        "train_acc": 99.7024,
+        "val_acc": 99.8403,
+        "lr": 0.0001,
+        "epoch_time_sec": 108.151
+      },
+      {
+        "epoch": 9,
+        "train_loss": 0.007042,
+        "val_loss": 0.005163,
+        "train_acc": 99.7976,
+        "val_acc": 99.8681,
+        "lr": 0.0001,
+        "epoch_time_sec": 108.979
+      },
+      {
+        "epoch": 10,
+        "train_loss": 0.005094,
+        "val_loss": 0.006305,
+        "train_acc": 99.8408,
+        "val_acc": 99.7986,
+        "lr": 0.0001,
+        "epoch_time_sec": 105.842
+      },
+      {
+        "epoch": 11,
+        "train_loss": 0.003773,
+        "val_loss": 0.003658,
+        "train_acc": 99.8765,
+        "val_acc": 99.9167,
+        "lr": 0.0001,
+        "epoch_time_sec": 105.424
+      }
+    ]
+  },
+  "per_class": {
+    "ain": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 450.0
+    },
+    "al": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 450.0
+    },
+    "aleff": {
+      "precision": 1.0,
+      "recall": 0.9955555555555555,
+      "f1-score": 0.9977728285077951,
+      "support": 450.0
+    },
+    "bb": {
+      "precision": 0.9977827050997783,
+      "recall": 1.0,
+      "f1-score": 0.9988901220865705,
+      "support": 450.0
+    },
+    "dal": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 450.0
+    },
+    "dha": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 450.0
+    },
+    "dhad": {
+      "precision": 1.0,
+      "recall": 0.9977777777777778,
+      "f1-score": 0.9988876529477196,
+      "support": 450.0
+    },
+    "fa": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 450.0
+    },
+    "gaaf": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 450.0
+    },
+    "ghain": {
+      "precision": 0.9977827050997783,
+      "recall": 1.0,
+      "f1-score": 0.9988901220865705,
+      "support": 450.0
+    },
+    "ha": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 450.0
+    },
+    "haa": {
+      "precision": 0.982532751091703,
+      "recall": 1.0,
+      "f1-score": 0.9911894273127754,
+      "support": 450.0
+    },
+    "jeem": {
+      "precision": 1.0,
+      "recall": 0.9955555555555555,
+      "f1-score": 0.9977728285077951,
+      "support": 450.0
+    },
+    "kaaf": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 450.0
+    },
+    "khaa": {
+      "precision": 1.0,
+      "recall": 0.9822222222222222,
+      "f1-score": 0.9910313901345291,
+      "support": 450.0
+    },
+    "la": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 450.0
+    },
+    "laam": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 450.0
+    },
+    "meem": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 450.0
+    },
+    "nun": {
+      "precision": 1.0,
+      "recall": 0.9977777777777778,
+      "f1-score": 0.9988876529477196,
+      "support": 450.0
+    },
+    "ra": {
+      "precision": 0.9977728285077951,
+      "recall": 0.9955555555555555,
+      "f1-score": 0.996662958843159,
+      "support": 450.0
+    },
+    "saad": {
+      "precision": 0.995575221238938,
+      "recall": 1.0,
+      "f1-score": 0.9977827050997783,
+      "support": 450.0
+    },
+    "seen": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 450.0
+    },
+    "sheen": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 450.0
+    },
+    "ta": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 450.0
+    },
+    "taa": {
+      "precision": 0.9977827050997783,
+      "recall": 1.0,
+      "f1-score": 0.9988901220865705,
+      "support": 450.0
+    },
+    "thaa": {
+      "precision": 1.0,
+      "recall": 0.9977777777777778,
+      "f1-score": 0.9988876529477196,
+      "support": 450.0
+    },
+    "thal": {
+      "precision": 0.9977728285077951,
+      "recall": 0.9955555555555555,
+      "f1-score": 0.996662958843159,
+      "support": 450.0
+    },
+    "toot": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 450.0
+    },
+    "waw": {
+      "precision": 0.9933774834437086,
+      "recall": 1.0,
+      "f1-score": 0.9966777408637874,
+      "support": 450.0
+    },
+    "ya": {
+      "precision": 0.9977827050997783,
+      "recall": 1.0,
+      "f1-score": 0.9988901220865705,
+      "support": 450.0
+    },
+    "yaa": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 450.0
+    },
+    "zay": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 450.0
+    }
+  }
+}
