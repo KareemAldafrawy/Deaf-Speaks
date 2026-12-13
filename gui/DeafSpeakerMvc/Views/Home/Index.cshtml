@@ -159,11 +159,17 @@
                     </div>
 
                     <div class="surface-card">
-                        <div class="surface-card-header d-flex align-items-center justify-content-between gap-2">
+                        <div class="surface-card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
                             <h2 class="panel-title mb-0">Translated Output</h2>
-                            <div class="form-check form-switch mb-0">
-                                <input id="autoSpeakToggle" class="form-check-input" type="checkbox" role="switch" />
-                                <label class="form-check-label small text-secondary" for="autoSpeakToggle">Auto-Speak on Space</label>
+                            <div class="d-flex flex-wrap align-items-center gap-3">
+                                <div class="form-check form-switch mb-0">
+                                    <input id="autoSpaceToggle" class="form-check-input" type="checkbox" role="switch" checked />
+                                    <label class="form-check-label small text-secondary" for="autoSpaceToggle">Auto-Space (2s)</label>
+                                </div>
+                                <div class="form-check form-switch mb-0">
+                                    <input id="autoSpeakToggle" class="form-check-input" type="checkbox" role="switch" />
+                                    <label class="form-check-label small text-secondary" for="autoSpeakToggle">Auto-Speak on Space</label>
+                                </div>
                             </div>
                         </div>
 

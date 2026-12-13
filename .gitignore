@@ -1,6 +1,11 @@
 raw_data/
+data/processed/
 weights/
+checkpoints/
 exports/
+utils/hand_landmarker.task
+gui/DeafSpeakerMvc/bin/
+gui/DeafSpeakerMvc/obj/
 .vscode/
 .vs/
 __pycache__/

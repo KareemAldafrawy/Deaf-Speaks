@@ -119,6 +119,7 @@ const elements = {
     candidateLetterBadge: document.getElementById("candidateLetterBadge"),
     stabilityProgressBar: document.getElementById("stabilityProgressBar"),
     sentenceOutput: document.getElementById("sentenceOutput"),
+    autoSpaceToggle: document.getElementById("autoSpaceToggle"),
     autoSpeakToggle: document.getElementById("autoSpeakToggle"),
     speakBtn: document.getElementById("speakBtn"),
     spaceBtn: document.getElementById("spaceBtn"),
@@ -588,7 +589,8 @@ function processVideoFrame() {
             updateStabilityUI(null, 0);
 
             const hasActiveWord = extractCurrentWord(elements.sentenceOutput.value).length > 0;
-            const shouldInsertSpace = stabilizer.processNoHand(nowMs, hasActiveWord);
+            const autoSpaceEnabled = !elements.autoSpaceToggle || elements.autoSpaceToggle.checked;
+            const shouldInsertSpace = stabilizer.processNoHand(nowMs, autoSpaceEnabled && hasActiveWord);
             if (shouldInsertSpace) {
                 insertSpaceAndMaybeSpeak();
             }
@@ -716,6 +718,12 @@ function bindEvents() {
         elements.stabilityFramesValue.textContent = String(value);
         stabilizer.updateConfig(parseFloat(elements.confidenceSlider.value), value);
     });
+
+    if (elements.autoSpaceToggle) {
+        elements.autoSpaceToggle.addEventListener("change", () => {
+            stabilizer.noHandStartTime = null;
+        });
+    }
 
     elements.sentenceOutput.addEventListener("input", () => {
         refreshCurrentWordPreview();

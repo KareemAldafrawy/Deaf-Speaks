@@ -1,0 +1,8 @@
+true_class,predicted_class,count,pct_of_true_class
+E,X,1,0.28
+F,D,1,0.23
+I,M,1,0.27
+O,del,1,0.28
+O,P,1,0.28
+O,space,1,0.28
+R,W,1,0.26

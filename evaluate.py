@@ -9,9 +9,11 @@ Usage:
 """
 
 import argparse
+import csv
 import importlib
 import inspect
 import json
+import os
 import random
 import sys
 import time
@@ -52,7 +54,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 # Constants matching project structure
 VALID_MODELS = ("baseline_en", "baseline_ar", "pretrained_en", "pretrained_ar")
-DEFAULT_NUM_CLASSES = {"en": 29, "ar": 32}
+DEFAULT_NUM_CLASSES = {"en": 28, "ar": 32}
 DEFAULT_IMAGENET_MEAN = (0.485, 0.456, 0.406)
 DEFAULT_IMAGENET_STD = (0.229, 0.224, 0.225)
 
@@ -125,6 +127,7 @@ def build_model(model_name: str, num_classes: int, device: torch.device) -> nn.M
                 factory,
                 model_name,
                 num_classes=num_classes,
+                freeze_backbone=False,
                 pretrained=False,
             )
             return model.to(device)
@@ -279,7 +282,7 @@ def _detect_columns(df: pd.DataFrame) -> Tuple[str, Optional[str], Optional[str]
     cols_lower = {c.lower(): c for c in df.columns}
 
     path_col = None
-    for cand in ("image_path", "filepath", "file_path", "path", "img_path", "image", "filename"):
+    for cand in ("rel_path", "image_path", "filepath", "file_path", "path", "img_path", "image", "filename"):
         if cand in cols_lower:
             path_col = cols_lower[cand]
             break
@@ -318,15 +321,28 @@ def _resolve_image_path(raw_path: str, lang: str) -> Path:
     if p.is_absolute() and p.exists():
         return p
 
-    candidates = [
+    candidates: List[Path] = []
+    try:
+        import utils.config as cfg  # type: ignore
+        if hasattr(cfg, "DATA_DIRS") and lang in cfg.DATA_DIRS:
+            candidates.append(PROJECT_ROOT / cfg.DATA_DIRS[lang] / p)
+        if hasattr(cfg, "PROCESSED_DATA_DIRS") and lang in cfg.PROCESSED_DATA_DIRS:
+            candidates.append(PROJECT_ROOT / cfg.PROCESSED_DATA_DIRS[lang] / p)
+        if hasattr(cfg, "RAW_DATA_DIRS") and lang in cfg.RAW_DATA_DIRS:
+            candidates.append(PROJECT_ROOT / cfg.RAW_DATA_DIRS[lang] / p)
+    except Exception:
+        pass
+
+    candidates.extend([
+        PROJECT_ROOT / "data" / "processed" / lang / p,
         PROJECT_ROOT / p,
         PROJECT_ROOT / "raw_data" / lang / p,
         PROJECT_ROOT / "data" / p,
-    ]
+    ])
     for cand in candidates:
         if cand.exists():
             return cand
-    return PROJECT_ROOT / p
+    return candidates[0]
 
 
 class EvalCSVDataset(Dataset):
@@ -735,6 +751,85 @@ def save_gradcam_visualizations(
     plt.close(fig)
 
 
+def benchmark_inference_ms(
+    model: nn.Module, img_size: int, device: torch.device, warmup: int = 20, runs: int = 100
+) -> float:
+    """Measure pure single-image forward-pass latency in milliseconds."""
+    dummy = torch.randn(1, 3, img_size, img_size, device=device)
+    use_cuda = device.type == "cuda"
+    with torch.no_grad():
+        for _ in range(warmup):
+            if use_cuda:
+                with torch.amp.autocast("cuda"):
+                    _ = model(dummy)
+            else:
+                _ = model(dummy)
+        if use_cuda:
+            torch.cuda.synchronize()
+
+        start = time.perf_counter()
+        for _ in range(runs):
+            if use_cuda:
+                with torch.amp.autocast("cuda"):
+                    _ = model(dummy)
+            else:
+                _ = model(dummy)
+        if use_cuda:
+            torch.cuda.synchronize()
+        elapsed_sec = time.perf_counter() - start
+    return (elapsed_sec / runs) * 1000.0
+
+
+def plot_per_class_accuracy(
+    prediction_rows: List[Dict[str, Any]],
+    class_names: List[str],
+    model_name: str,
+    save_path: Path,
+) -> None:
+    stats = []
+    for cls in class_names:
+        cls_rows = [r for r in prediction_rows if r["true_label"] == cls]
+        if not cls_rows:
+            acc = 0.0
+            conf = 0.0
+        else:
+            acc = 100.0 * sum(1 for r in cls_rows if r["is_correct"]) / len(cls_rows)
+            conf = float(np.mean([r["confidence_pct"] for r in cls_rows]))
+        stats.append((cls, acc, conf, len(cls_rows)))
+
+    stats.sort(key=lambda item: (item[1], item[2]))
+    labels = [f"{item[0]} (n={item[3]})" for item in stats]
+    accs = [item[1] for item in stats]
+    confs = [item[2] for item in stats]
+
+    y = np.arange(len(labels))
+    bar_height = 0.38
+    fig_height = max(8.0, len(labels) * 0.42)
+    fig, ax = plt.subplots(figsize=(12, fig_height))
+
+    bars_acc = ax.barh(y - bar_height / 2, accs, height=bar_height, color="#2563eb", label="Accuracy (%)")
+    bars_conf = ax.barh(y + bar_height / 2, confs, height=bar_height, color="#f59e0b", alpha=0.85, label="Mean Confidence (%)")
+
+    ax.set_yticks(y)
+    ax.set_yticklabels(labels, fontsize=9)
+    ax.set_xlim(0, 112)
+    ax.set_xlabel("Percentage (%)")
+    ax.set_title(f"{model_name} - Per-Class Accuracy & Mean Confidence")
+    ax.grid(True, axis="x", alpha=0.3)
+    ax.legend(loc="lower right")
+
+    for bar in bars_acc:
+        w = bar.get_width()
+        ax.text(w + 0.8, bar.get_y() + bar.get_height() / 2, f"{w:.1f}%", va="center", fontsize=7.5)
+    for bar in bars_conf:
+        w = bar.get_width()
+        ax.text(w + 0.8, bar.get_y() + bar.get_height() / 2, f"{w:.1f}%", va="center", fontsize=7.5)
+
+    fig.tight_layout()
+    fig.savefig(save_path, dpi=150)
+    plt.close(fig)
+
+
 # ---------------------------------------------------------------------------
 # Main Evaluation Pipeline
 # ---------------------------------------------------------------------------
@@ -791,34 +886,69 @@ def evaluate(args: argparse.Namespace) -> None:
     total_params = sum(p.numel() for p in model.parameters())
     trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
 
-    # 3. Inference Pass (memory-efficient: stores only predictions & indices)
+    # 3. Inference Pass (stores predictions, top-2 confidences, and paths)
     all_true: List[int] = []
     all_pred: List[int] = []
     all_conf: List[float] = []
+    prediction_rows: List[Dict[str, Any]] = []
 
     if device.type == "cuda":
         torch.cuda.synchronize()
     start_time = time.perf_counter()
 
     with torch.no_grad():
-        for images, labels, _ in tqdm(dataloader, desc=f"Evaluating {model_name} ({args.split})"):
+        for images, labels, img_paths in tqdm(dataloader, desc=f"Evaluating {model_name} ({args.split})"):
             images = images.to(device, non_blocking=True)
-            logits = model(images)
-            probs = F.softmax(logits, dim=1)
-            confs, preds = probs.max(dim=1)
+            if device.type == "cuda":
+                with torch.amp.autocast("cuda"):
+                    logits = model(images)
+            else:
+                logits = model(images)
+            probs = F.softmax(logits.float(), dim=1)
+            k = min(2, num_classes)
+            top_probs, top_indices = torch.topk(probs, k=k, dim=1)
 
-            all_true.extend(labels.cpu().tolist())
-            all_pred.extend(preds.cpu().tolist())
-            all_conf.extend(confs.cpu().tolist())
+            top_probs_np = top_probs.cpu().numpy()
+            top_indices_np = top_indices.cpu().numpy()
+            labels_np = labels.cpu().numpy()
+
+            for i in range(len(labels_np)):
+                true_idx = int(labels_np[i])
+                pred_idx = int(top_indices_np[i, 0])
+                conf = float(top_probs_np[i, 0])
+                top2_idx = int(top_indices_np[i, 1]) if k > 1 else pred_idx
+                top2_conf = float(top_probs_np[i, 1]) if k > 1 else 0.0
+
+                all_true.append(true_idx)
+                all_pred.append(pred_idx)
+                all_conf.append(conf)
+                prediction_rows.append(
+                    {
+                        "image_path": str(img_paths[i]),
+                        "true_label": class_names[true_idx],
+                        "predicted_label": class_names[pred_idx],
+                        "confidence_pct": round(conf * 100.0, 4),
+                        "is_correct": pred_idx == true_idx,
+                        "top2_label": class_names[top2_idx],
+                        "top2_confidence_pct": round(top2_conf * 100.0, 4),
+                    }
+                )
 
     if device.type == "cuda":
         torch.cuda.synchronize()
     elapsed_sec = time.perf_counter() - start_time
     avg_ms_per_image = (elapsed_sec / max(len(dataset), 1)) * 1000.0
+    pure_inference_ms = benchmark_inference_ms(model, args.img_size, device)
+    model_size_mb = os.path.getsize(checkpoint_path) / (1024.0 * 1024.0)
 
     y_true = np.array(all_true, dtype=np.int64)
     y_pred = np.array(all_pred, dtype=np.int64)
     y_conf = np.array(all_conf, dtype=np.float32)
+
+    correct_confs = [r["confidence_pct"] for r in prediction_rows if r["is_correct"]]
+    wrong_confs = [r["confidence_pct"] for r in prediction_rows if not r["is_correct"]]
+    mean_conf_correct = float(np.mean(correct_confs)) if correct_confs else 0.0
+    mean_conf_wrong = float(np.mean(wrong_confs)) if wrong_confs else 0.0
 
     # 4. Compute Metrics
     label_ids = list(range(num_classes))
@@ -846,34 +976,68 @@ def evaluate(args: argparse.Namespace) -> None:
     )
     cm = confusion_matrix(y_true, y_pred, labels=label_ids)
 
+    arch_name = ckpt_meta.get(
+        "arch",
+        "BaselineCNN" if model_name.startswith("baseline") else "EfficientNet-B0",
+    )
+
     # 5. Print Summary
     print("\n" + "=" * 60)
     print(f"Evaluation Summary — {model_name} [{args.split}]")
     print("=" * 60)
     print(f"Samples          : {len(dataset)}")
     print(f"Accuracy         : {accuracy * 100:.2f}%")
-    print(f"Macro-F1         : {macro_f1:.4f}")
-    print(f"Weighted-F1      : {weighted_f1:.4f}")
-    print(f"Macro Precision  : {macro_precision:.4f}")
-    print(f"Macro Recall     : {macro_recall:.4f}")
-    print(f"Avg Latency      : {avg_ms_per_image:.3f} ms/image")
+    print(f"Macro-F1         : {macro_f1 * 100:.2f}%")
+    print(f"Weighted-F1      : {weighted_f1 * 100:.2f}%")
+    print(f"Macro Precision  : {macro_precision * 100:.2f}%")
+    print(f"Macro Recall     : {macro_recall * 100:.2f}%")
+    print(f"Conf (Correct)   : {mean_conf_correct:.2f}%")
+    print(f"Conf (Wrong)     : {mean_conf_wrong:.2f}%")
+    print(f"Model Latency    : {pure_inference_ms:.3f} ms (pure forward, batch=1)")
+    print(f"End-to-End Speed : {avg_ms_per_image:.3f} ms/image (with I/O)")
+    print(f"Parameters       : {total_params:,}")
+    print(f"Checkpoint Size  : {model_size_mb:.2f} MB")
     print("=" * 60)
 
-    # 6. Save JSON Metrics & Classification Report
+    # 6. Save Predictions CSV, JSON Metrics & Classification Report
+    with open(output_dir / "predictions.csv", "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(
+            f,
+            fieldnames=[
+                "image_path",
+                "true_label",
+                "predicted_label",
+                "confidence_pct",
+                "is_correct",
+                "top2_label",
+                "top2_confidence_pct",
+            ],
+        )
+        writer.writeheader()
+        writer.writerows(prediction_rows)
+
     metrics_payload = {
         "model": model_name,
         "language": lang,
+        "mode": "finetuned" if model_name.startswith("pretrained") else "scratch",
+        "arch": arch_name,
         "split": args.split,
         "checkpoint": str(checkpoint_path),
         "num_samples": len(dataset),
         "num_classes": num_classes,
         "total_params": total_params,
         "trainable_params": trainable_params,
+        "model_size_mb": round(model_size_mb, 4),
         "accuracy": round(accuracy, 6),
+        "test_accuracy": round(accuracy * 100.0, 4),
         "macro_f1": round(macro_f1, 6),
+        "macro_f1_pct": round(macro_f1 * 100.0, 4),
         "weighted_f1": round(weighted_f1, 6),
         "macro_precision": round(macro_precision, 6),
         "macro_recall": round(macro_recall, 6),
+        "mean_confidence_correct": round(mean_conf_correct, 4),
+        "mean_confidence_wrong": round(mean_conf_wrong, 4),
+        "avg_inference_ms": round(pure_inference_ms, 4),
         "avg_inference_ms_per_image": round(avg_ms_per_image, 4),
         "checkpoint_metadata": ckpt_meta,
         "per_class": {cls: report_dict[cls] for cls in class_names if cls in report_dict},
@@ -886,7 +1050,7 @@ def evaluate(args: argparse.Namespace) -> None:
         f.write(f"Model: {model_name} | Split: {args.split} | Checkpoint: {checkpoint_path}\n\n")
         f.write(report_text)
 
-    # 7. Save Confusion Matrices & Top Confusions CSV
+    # 7. Save Confusion Matrices, Per-Class Accuracy & Top Confusions CSV
     plot_confusion_matrix(
         cm,
         class_names,
@@ -900,6 +1064,12 @@ def evaluate(args: argparse.Namespace) -> None:
         output_dir / "confusion_matrix_normalized.png",
         title=f"{model_name} ({args.split}) — Confusion Matrix (Normalized)",
         normalize=True,
+    )
+    plot_per_class_accuracy(
+        prediction_rows,
+        class_names,
+        model_name,
+        output_dir / "per_class_accuracy.png",
     )
     save_top_confusions(cm, class_names, output_dir / "top_confusions.csv")
 

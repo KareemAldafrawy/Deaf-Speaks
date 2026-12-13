@@ -331,6 +331,12 @@ body {
     word-break: break-word;
 }
 
+.current-word-text[dir="rtl"],
+.sentence-box[dir="rtl"] {
+    letter-spacing: 0;
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+}
+
 .stability-progress {
     height: 6px;
     background: rgba(148, 163, 184, 0.15);
