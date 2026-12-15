@@ -1,7 +1,7 @@
 {
   "lang": "en",
-  "model": "pretrained_en",
-  "onnx_key": "en_finetuned",
+  "model": "baseline_en",
+  "onnx_key": "en_scratch",
   "labels": [
     "A",
     "B",
