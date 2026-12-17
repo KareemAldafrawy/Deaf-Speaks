@@ -1,18 +1,16 @@
 
-
-# Commented out IPython magic to ensure Python compatibility.
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from torchvision import transforms
 import matplotlib.pyplot as plt
 import numpy as np
-# %matplotlib inline
+%matplotlib inline
 import pandas as pd
 
 import os
 import kagglehub
-os.environ["KAGGLE_API_TOKEN"]="KGAT_8d6a7f261730e5ee7b50c0bc1936e6e4"
+os.environ["KAGGLE_API_TOKEN"]="###"
 
 
 path = kagglehub.dataset_download("salmaselmoghazy/aslad-190k-arabic-sign-language-alphabet-dataset")
