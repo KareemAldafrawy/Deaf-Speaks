@@ -9,8 +9,33 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from utils.config import DEVICE, NUM_CLASSES
 
 
+class ResidualConvBlock(nn.Module):
+    """Two 3x3 conv layers with a skip connection and optional 2x downsampling."""
+
+    def __init__(self, in_channels: int, out_channels: int, downsample: bool = True) -> None:
+        super().__init__()
+        # Defined BEFORE self.conv so find_last_conv_layer() hooks self.conv[3], not the 1x1 shortcut
+        self.shortcut = (
+            nn.Sequential(
+                nn.Conv2d(in_channels, out_channels, kernel_size=1, bias=False),
+                nn.BatchNorm2d(out_channels),
+            )
+            if in_channels != out_channels
+            else nn.Identity()
+        )
+        self.conv = nn.Sequential(
+            nn.Conv2d(in_channels, out_channels, kernel_size=3, stride=1, padding=1, bias=False),
+            nn.BatchNorm2d(out_channels),
+            nn.ReLU(inplace=False),
+            nn.Conv2d(out_channels, out_channels, kernel_size=3, stride=1, padding=1, bias=False),
+            nn.BatchNorm2d(out_channels),
+        )
+        self.relu = nn.ReLU(inplace=False)
+        self.pool = nn.MaxPool2d(2, 2) if downsample else nn.Identity()
+
+
 class Baseline_EN(nn.Module):
-    """Custom 4-block 2D CNN trained from scratch for English ASL recognition."""
+    """Deeper 5-stage Residual 2D CNN trained from scratch for English ASL recognition."""
 
     def __init__(
         self,
@@ -23,35 +48,20 @@ class Baseline_EN(nn.Module):
             classes if classes is not None else NUM_CLASSES["en"]
         )
 
-        self.block1 = nn.Sequential(
-            nn.Conv2d(3, 32, kernel_size=3, stride=1, padding=1, bias=False),
-            nn.BatchNorm2d(32),
-            nn.ReLU(inplace=True),
-            nn.MaxPool2d(2, 2),
-        )
-        self.block2 = nn.Sequential(
-            nn.Conv2d(32, 64, kernel_size=3, stride=1, padding=1, bias=False),
-            nn.BatchNorm2d(64),
-            nn.ReLU(inplace=True),
-            nn.MaxPool2d(2, 2),
-        )
-        self.block3 = nn.Sequential(
-            nn.Conv2d(64, 128, kernel_size=3, stride=1, padding=1, bias=False),
-            nn.BatchNorm2d(128),
-            nn.ReLU(inplace=True),
-            nn.MaxPool2d(2, 2),
-        )
-        self.block4 = nn.Sequential(
-            nn.Conv2d(128, 256, kernel_size=3, stride=1, padding=1, bias=False),
-            nn.BatchNorm2d(256),
-            nn.ReLU(inplace=True),
-            nn.MaxPool2d(2, 2),
-        )
+        self.block1 = ResidualConvBlock(3, 32, downsample=True)
+        self.block2 = ResidualConvBlock(32, 64, downsample=True)
+        self.block3 = ResidualConvBlock(64, 128, downsample=True)
+        self.block4 = ResidualConvBlock(128, 256, downsample=True)
+        self.block5 = ResidualConvBlock(256, 512, downsample=True)
 
         self.gap = nn.AdaptiveAvgPool2d((1, 1))
         self.flatten = nn.Flatten()
         self.classifier = nn.Sequential(
             nn.Dropout(p=dropout_p),
+            nn.Linear(512, 256, bias=False),
+            nn.BatchNorm1d(256),
+            nn.ReLU(inplace=True),
+            nn.Dropout(p=dropout_p * 0.5),
             nn.Linear(256, out_classes),
         )
 
@@ -60,6 +70,7 @@ class Baseline_EN(nn.Module):
         x = self.block2(x)
         x = self.block3(x)
         x = self.block4(x)
+        x = self.block5(x)
         x = self.gap(x)
         x = self.flatten(x)
         return self.classifier(x)
@@ -72,3 +83,4 @@ def parameter_count(model: nn.Module) -> int:
 if __name__ == "__main__":
     model = Baseline_EN(num_classes=NUM_CLASSES["en"], dropout_p=0.4).to(DEVICE)
     print(f"Baseline_EN trainable parameters: {parameter_count(model):,}")
+    print(model)
