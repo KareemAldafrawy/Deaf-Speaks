@@ -147,7 +147,7 @@ class Baseline_AR(nn.Module):
         nn.Linear(512,256),
         nn.ReLU(inplace=True),
         nn.Dropout(0.3),
-        nn.Linear(256,out)
+        nn.Linear(256,32)
     )
 def forward(self,x):
       x=self.features(x)
