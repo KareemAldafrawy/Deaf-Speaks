@@ -1,0 +1,440 @@
+{
+  "model": "baseline_ar",
+  "language": "ar",
+  "mode": "scratch",
+  "arch": "BaselineCNN",
+  "split": "test",
+  "checkpoint": "weights\\baseline_ar\\best.pth",
+  "num_samples": 14400,
+  "num_classes": 32,
+  "total_params": 1709120,
+  "trainable_params": 1709120,
+  "model_size_mb": 19.5918,
+  "accuracy": 0.997708,
+  "test_accuracy": 99.7708,
+  "macro_f1": 0.997709,
+  "macro_f1_pct": 99.7709,
+  "weighted_f1": 0.997709,
+  "macro_precision": 0.997724,
+  "macro_recall": 0.997708,
+  "mean_confidence_correct": 99.8959,
+  "mean_confidence_wrong": 70.8786,
+  "avg_inference_ms": 1.7446,
+  "avg_inference_ms_per_image": 3.9118,
+  "checkpoint_metadata": {
+    "epoch": 19,
+    "val_loss": 0.007357077399889628,
+    "val_acc": 99.875,
+    "best_val_acc": 99.875,
+    "best_val_loss": 0.007357077399889628,
+    "best_epoch": 19,
+    "class_names": [
+      "ain",
+      "al",
+      "aleff",
+      "bb",
+      "dal",
+      "dha",
+      "dhad",
+      "fa",
+      "gaaf",
+      "ghain",
+      "ha",
+      "haa",
+      "jeem",
+      "kaaf",
+      "khaa",
+      "la",
+      "laam",
+      "meem",
+      "nun",
+      "ra",
+      "saad",
+      "seen",
+      "sheen",
+      "ta",
+      "taa",
+      "thaa",
+      "thal",
+      "toot",
+      "waw",
+      "ya",
+      "yaa",
+      "zay"
+    ],
+    "num_classes": 32,
+    "model_name": "baseline_ar",
+    "lang": "ar",
+    "mode": "scratch",
+    "arch": "BaselineCNN",
+    "img_size": 224,
+    "unfrozen": false,
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 1.25831,
+        "val_loss": 0.609071,
+        "train_acc": 59.6801,
+        "val_acc": 79.9444,
+        "lr": 0.001,
+        "epoch_time_sec": 244.54
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.369429,
+        "val_loss": 0.148974,
+        "train_acc": 88.1071,
+        "val_acc": 95.4167,
+        "lr": 0.001,
+        "epoch_time_sec": 85.571
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.217412,
+        "val_loss": 0.064263,
+        "train_acc": 93.2381,
+        "val_acc": 98.4167,
+        "lr": 0.001,
+        "epoch_time_sec": 87.979
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.153112,
+        "val_loss": 0.062291,
+        "train_acc": 95.3021,
+        "val_acc": 98.0694,
+        "lr": 0.001,
+        "epoch_time_sec": 75.938
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.115539,
+        "val_loss": 0.067306,
+        "train_acc": 96.4955,
+        "val_acc": 97.7639,
+        "lr": 0.001,
+        "epoch_time_sec": 77.151
+      },
+      {
+        "epoch": 6,
+        "train_loss": 0.096499,
+        "val_loss": 0.030966,
+        "train_acc": 97.1042,
+        "val_acc": 99.0972,
+        "lr": 0.001,
+        "epoch_time_sec": 93.295
+      },
+      {
+        "epoch": 7,
+        "train_loss": 0.076889,
+        "val_loss": 0.049072,
+        "train_acc": 97.689,
+        "val_acc": 98.4444,
+        "lr": 0.001,
+        "epoch_time_sec": 93.245
+      },
+      {
+        "epoch": 8,
+        "train_loss": 0.063739,
+        "val_loss": 0.021068,
+        "train_acc": 98.0655,
+        "val_acc": 99.5833,
+        "lr": 0.001,
+        "epoch_time_sec": 94.255
+      },
+      {
+        "epoch": 9,
+        "train_loss": 0.054884,
+        "val_loss": 0.015264,
+        "train_acc": 98.3571,
+        "val_acc": 99.5972,
+        "lr": 0.001,
+        "epoch_time_sec": 80.326
+      },
+      {
+        "epoch": 10,
+        "train_loss": 0.049843,
+        "val_loss": 0.021123,
+        "train_acc": 98.5179,
+        "val_acc": 99.4028,
+        "lr": 0.001,
+        "epoch_time_sec": 92.78
+      },
+      {
+        "epoch": 11,
+        "train_loss": 0.04438,
+        "val_loss": 0.014805,
+        "train_acc": 98.6786,
+        "val_acc": 99.6458,
+        "lr": 0.001,
+        "epoch_time_sec": 88.753
+      },
+      {
+        "epoch": 12,
+        "train_loss": 0.038938,
+        "val_loss": 0.011418,
+        "train_acc": 98.8452,
+        "val_acc": 99.7014,
+        "lr": 0.001,
+        "epoch_time_sec": 93.272
+      },
+      {
+        "epoch": 13,
+        "train_loss": 0.031878,
+        "val_loss": 0.030867,
+        "train_acc": 99.0238,
+        "val_acc": 98.9861,
+        "lr": 0.001,
+        "epoch_time_sec": 91.631
+      },
+      {
+        "epoch": 14,
+        "train_loss": 0.03335,
+        "val_loss": 0.012375,
+        "train_acc": 98.9241,
+        "val_acc": 99.7083,
+        "lr": 0.001,
+        "epoch_time_sec": 94.641
+      },
+      {
+        "epoch": 15,
+        "train_loss": 0.028809,
+        "val_loss": 0.011479,
+        "train_acc": 99.1548,
+        "val_acc": 99.7153,
+        "lr": 0.001,
+        "epoch_time_sec": 92.555
+      },
+      {
+        "epoch": 16,
+        "train_loss": 0.026249,
+        "val_loss": 0.010364,
+        "train_acc": 99.2009,
+        "val_acc": 99.7431,
+        "lr": 0.001,
+        "epoch_time_sec": 93.88
+      },
+      {
+        "epoch": 17,
+        "train_loss": 0.024847,
+        "val_loss": 0.008969,
+        "train_acc": 99.244,
+        "val_acc": 99.8056,
+        "lr": 0.001,
+        "epoch_time_sec": 92.554
+      },
+      {
+        "epoch": 18,
+        "train_loss": 0.022591,
+        "val_loss": 0.007659,
+        "train_acc": 99.3036,
+        "val_acc": 99.8194,
+        "lr": 0.001,
+        "epoch_time_sec": 91.515
+      },
+      {
+        "epoch": 19,
+        "train_loss": 0.020557,
+        "val_loss": 0.007357,
+        "train_acc": 99.3765,
+        "val_acc": 99.875,
+        "lr": 0.001,
+        "epoch_time_sec": 93.374
+      }
+    ]
+  },
+  "per_class": {
+    "ain": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 450.0
+    },
+    "al": {
+      "precision": 0.9977827050997783,
+      "recall": 1.0,
+      "f1-score": 0.9988901220865705,
+      "support": 450.0
+    },
+    "aleff": {
+      "precision": 0.9977728285077951,
+      "recall": 0.9955555555555555,
+      "f1-score": 0.996662958843159,
+      "support": 450.0
+    },
+    "bb": {
+      "precision": 0.9977827050997783,
+      "recall": 1.0,
+      "f1-score": 0.9988901220865705,
+      "support": 450.0
+    },
+    "dal": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 450.0
+    },
+    "dha": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 450.0
+    },
+    "dhad": {
+      "precision": 0.9977678571428571,
+      "recall": 0.9933333333333333,
+      "f1-score": 0.9955456570155902,
+      "support": 450.0
+    },
+    "fa": {
+      "precision": 0.9955654101995566,
+      "recall": 0.9977777777777778,
+      "f1-score": 0.9966703662597114,
+      "support": 450.0
+    },
+    "gaaf": {
+      "precision": 0.9977827050997783,
+      "recall": 1.0,
+      "f1-score": 0.9988901220865705,
+      "support": 450.0
+    },
+    "ghain": {
+      "precision": 0.9933774834437086,
+      "recall": 1.0,
+      "f1-score": 0.9966777408637874,
+      "support": 450.0
+    },
+    "ha": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 450.0
+    },
+    "haa": {
+      "precision": 0.9782135076252724,
+      "recall": 0.9977777777777778,
+      "f1-score": 0.9878987898789879,
+      "support": 450.0
+    },
+    "jeem": {
+      "precision": 1.0,
+      "recall": 0.9955555555555555,
+      "f1-score": 0.9977728285077951,
+      "support": 450.0
+    },
+    "kaaf": {
+      "precision": 0.9977777777777778,
+      "recall": 0.9977777777777778,
+      "f1-score": 0.9977777777777778,
+      "support": 450.0
+    },
+    "khaa": {
+      "precision": 0.9932584269662922,
+      "recall": 0.9822222222222222,
+      "f1-score": 0.9877094972067039,
+      "support": 450.0
+    },
+    "la": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 450.0
+    },
+    "laam": {
+      "precision": 1.0,
+      "recall": 0.9955555555555555,
+      "f1-score": 0.9977728285077951,
+      "support": 450.0
+    },
+    "meem": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 450.0
+    },
+    "nun": {
+      "precision": 1.0,
+      "recall": 0.9933333333333333,
+      "f1-score": 0.9966555183946488,
+      "support": 450.0
+    },
+    "ra": {
+      "precision": 1.0,
+      "recall": 0.9911111111111112,
+      "f1-score": 0.9955357142857143,
+      "support": 450.0
+    },
+    "saad": {
+      "precision": 0.9955654101995566,
+      "recall": 0.9977777777777778,
+      "f1-score": 0.9966703662597114,
+      "support": 450.0
+    },
+    "seen": {
+      "precision": 0.9977827050997783,
+      "recall": 1.0,
+      "f1-score": 0.9988901220865705,
+      "support": 450.0
+    },
+    "sheen": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 450.0
+    },
+    "ta": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 450.0
+    },
+    "taa": {
+      "precision": 0.9977827050997783,
+      "recall": 1.0,
+      "f1-score": 0.9988901220865705,
+      "support": 450.0
+    },
+    "thaa": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 450.0
+    },
+    "thal": {
+      "precision": 1.0,
+      "recall": 0.9955555555555555,
+      "f1-score": 0.9977728285077951,
+      "support": 450.0
+    },
+    "toot": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 450.0
+    },
+    "waw": {
+      "precision": 0.9911699779249448,
+      "recall": 0.9977777777777778,
+      "f1-score": 0.9944629014396457,
+      "support": 450.0
+    },
+    "ya": {
+      "precision": 1.0,
+      "recall": 0.9955555555555555,
+      "f1-score": 0.9977728285077951,
+      "support": 450.0
+    },
+    "yaa": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 450.0
+    },
+    "zay": {
+      "precision": 0.9977827050997783,
+      "recall": 1.0,
+      "f1-score": 0.9988901220865705,
+      "support": 450.0
+    }
+  }
+}

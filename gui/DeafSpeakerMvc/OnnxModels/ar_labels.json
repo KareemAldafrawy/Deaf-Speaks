@@ -1,7 +1,7 @@
 {
   "lang": "ar",
-  "model": "pretrained_ar",
-  "onnx_key": "ar_finetuned",
+  "model": "baseline_ar",
+  "onnx_key": "ar_scratch",
   "labels": [
     "ع",
     "ال",

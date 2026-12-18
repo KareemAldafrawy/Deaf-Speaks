@@ -1,0 +1,5 @@
+model,lang,mode,arch,test_accuracy,macro_f1,mean_confidence_correct,mean_confidence_wrong,avg_inference_ms,num_params,model_size_mb
+baseline_ar,ar,scratch,BaselineCNN,99.7708,99.7709,99.8959,70.8786,1.7446,1709120,19.5918
+pretrained_ar,ar,finetuned,EfficientNet-B0,99.8681,99.8681,99.9347,69.2993,14.1593,4048540,46.7508
+baseline_en,en,scratch,BaselineCNN,99.8692,99.8577,99.9529,70.1304,2.9242,5029148,57.6418
+pretrained_en,en,finetuned,EfficientNet-B0,99.9296,99.9268,99.9837,79.4303,13.2998,4043416,46.6926
