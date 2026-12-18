@@ -33,6 +33,10 @@ class ResidualConvBlock(nn.Module):
         self.relu = nn.ReLU(inplace=False)
         self.pool = nn.MaxPool2d(2, 2) if downsample else nn.Identity()
 
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        out = self.relu(self.conv(x) + self.shortcut(x))
+        return self.pool(out)
+
 
 class Baseline_EN(nn.Module):
     """Deeper 5-stage Residual 2D CNN trained from scratch for English ASL recognition."""
