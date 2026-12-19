@@ -39,7 +39,7 @@ class ResidualConvBlock(nn.Module):
 
 
 class Baseline_AR(nn.Module):
-    """Deeper 5-stage Residual 2D CNN trained from scratch for Arabic ArSL recognition."""
+
 
     def __init__(
         self,
