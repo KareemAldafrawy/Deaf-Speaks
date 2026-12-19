@@ -9,8 +9,37 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from utils.config import DEVICE, NUM_CLASSES
 
 
+class ResidualConvBlock(nn.Module):
+    """Two 3x3 conv layers with a skip connection and optional 2x downsampling."""
+
+    def __init__(self, in_channels: int, out_channels: int, downsample: bool = True) -> None:
+        super().__init__()
+        
+        self.shortcut = (
+            nn.Sequential(
+                nn.Conv2d(in_channels, out_channels, kernel_size=1, bias=False),
+                nn.BatchNorm2d(out_channels),
+            )
+            if in_channels != out_channels
+            else nn.Identity()
+        )
+        self.conv = nn.Sequential(
+            nn.Conv2d(in_channels, out_channels, kernel_size=3, stride=1, padding=1, bias=False),
+            nn.BatchNorm2d(out_channels),
+            nn.ReLU(inplace=False),
+            nn.Conv2d(out_channels, out_channels, kernel_size=3, stride=1, padding=1, bias=False),
+            nn.BatchNorm2d(out_channels),
+        )
+        self.relu = nn.ReLU(inplace=False)
+        self.pool = nn.MaxPool2d(2, 2) if downsample else nn.Identity()
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        out = self.relu(self.conv(x) + self.shortcut(x))
+        return self.pool(out)
+
+
 class Baseline_AR(nn.Module):
-    """Custom 5-block 2D CNN trained from scratch for Arabic ArSL recognition."""
+    """Deeper 5-stage Residual 2D CNN trained from scratch for Arabic ArSL recognition."""
 
     def __init__(
         self,
@@ -30,45 +59,31 @@ class Baseline_AR(nn.Module):
             )
         )
 
-        self.features = nn.Sequential(
-            nn.Conv2d(3, 32, kernel_size=3, stride=1, padding=1, bias=False),
-            nn.BatchNorm2d(32),
-            nn.ReLU(inplace=False),
-            nn.MaxPool2d(2, 2),
+        self.block1 = ResidualConvBlock(3, 32, downsample=True)
+        self.block2 = ResidualConvBlock(32, 64, downsample=True)
+        self.block3 = ResidualConvBlock(64, 128, downsample=True)
+        self.block4 = ResidualConvBlock(128, 256, downsample=True)
+        self.block5 = ResidualConvBlock(256, 512, downsample=True)
 
-            nn.Conv2d(32, 64, kernel_size=3, stride=1, padding=1, bias=False),
-            nn.BatchNorm2d(64),
-            nn.ReLU(inplace=False),
-            nn.MaxPool2d(2, 2),
-
-            nn.Conv2d(64, 128, kernel_size=3, stride=1, padding=1, bias=False),
-            nn.BatchNorm2d(128),
-            nn.ReLU(inplace=False),
-            nn.MaxPool2d(2, 2),
-
-            nn.Conv2d(128, 256, kernel_size=3, stride=1, padding=1, bias=False),
-            nn.BatchNorm2d(256),
-            nn.ReLU(inplace=False),
-            nn.MaxPool2d(2, 2),
-
-            nn.Conv2d(256, 512, kernel_size=3, stride=1, padding=1, bias=False),
-            nn.BatchNorm2d(512),
-            nn.ReLU(inplace=False),
-            nn.MaxPool2d(2, 2),
-
-            nn.AdaptiveAvgPool2d((1, 1)),
-        )
+        self.gap = nn.AdaptiveAvgPool2d((1, 1))
+        self.flatten = nn.Flatten()
         self.classifier = nn.Sequential(
-            nn.Flatten(),
             nn.Dropout(p=dropout_p),
-            nn.Linear(512, 256),
+            nn.Linear(512, 256, bias=False),
+            nn.BatchNorm1d(256),
             nn.ReLU(inplace=True),
-            nn.Dropout(p=dropout_p * 0.6),
+            nn.Dropout(p=dropout_p * 0.5),
             nn.Linear(256, out_classes),
         )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        x = self.features(x)
+        x = self.block1(x)
+        x = self.block2(x)
+        x = self.block3(x)
+        x = self.block4(x)
+        x = self.block5(x)
+        x = self.gap(x)
+        x = self.flatten(x)
         return self.classifier(x)
 
 
